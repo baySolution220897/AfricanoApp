@@ -1,0 +1,14 @@
+{
+  "name": "africano-app",
+  "version": "1.0.0",
+  "description": "Backend for Africano FC authentication",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.20.0",
+    "express": "^4.21.0"
+  }
+}

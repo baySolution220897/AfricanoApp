@@ -6,11 +6,12 @@ font-family: 'Segoe UI', sans-serif;
 }
 
 body{
-height:100vh;
+min-height:100vh;
 display:flex;
 align-items:center;
 justify-content:center;
-background:linear-gradient(135deg,#141e30,#243b55);
+background:linear-gradient(135deg,#0f2d1f,#1f5d3b 55%, #36b36f);
+padding:20px;
 }
 
 
@@ -258,6 +259,28 @@ font-weight:500;
 }
 
 
+
+/* STATUS MESSAGES */
+
+.status-message{
+margin-bottom:15px;
+padding:10px 12px;
+border-radius:8px;
+font-size:13px;
+display:none;
+}
+
+.status-message.success{
+display:block;
+background:#eafaf1;
+color:#0a8f4f;
+}
+
+.status-message.error{
+display:block;
+background:#fdecea;
+color:#b42318;
+}
 
 /* RESPONSIVE */
 

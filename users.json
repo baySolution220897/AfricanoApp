@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1784308340075,
+    "name": "Test User",
+    "password": "password123"
+  },
+  {
+    "id": 1784309056817,
+    "name": "Auth Test",
+    "password": "password123"
+  },
+  {
+    "id": 1784309512472,
+    "name": "authtest",
+    "password": "$2a$10$3Qou.noSV.EjesjW7xo3NO900w3iBpT.38zWgs77ire0oPqchk8W."
+  }
+]

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In</title>
+    <link rel="stylesheet" href="sign_up.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="left">
+            <div class="logo">Africano FC</div>
+            <h1>Welcome back. Continue your football journey with Africano FC.</h1>
+            <div class="members">
+                <img src="africano11.jpg" alt="Player">
+                <img src="africano17.jpg" alt="Player">
+                <img src="africano15.jpg" alt="Player">
+                <span>9.5k members</span>
+            </div>
+        </div>
+
+        <div class="right">
+            <a href="index.html" class="back-btn">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+
+            <div class="card">
+                <img src="africano4.jpg" class="card-img" alt="Training image">
+                <h2>Sign In</h2>
+                <p class="subtitle">Access your Africano FC account</p>
+
+                <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+
+                <form id="signinForm">
+                    <div class="input-group">
+                        <input type="text" id="signinName" name="signinName" autocomplete="name" required>
+                        <label for="signinName">Full Name</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="password" id="signinPassword" name="signinPassword" autocomplete="current-password" required>
+                        <label for="signinPassword">Password</label>
+                        <i class="fa-solid fa-eye togglePassword"></i>
+                    </div>
+
+                    <button class="submit-btn" type="submit">Sign In</button>
+                </form>
+
+                <div class="login">
+                    New here?
+                    <a href="signup_page.html">Create Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+        const signinForm = document.getElementById("signinForm");
+        const statusMessage = document.getElementById("statusMessage");
+
+        function showMessage(message, type = "success") {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type}`;
+        }
+
+        signinForm.addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById("signinName").value.trim();
+            const password = document.getElementById("signinPassword").value;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/signin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, password })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    showMessage(data.message || 'Login failed.', 'error');
+                    return;
+                }
+
+                showMessage('Welcome back! Redirecting to your dashboard...', 'success');
+                setTimeout(() => {
+                    window.location.href = `dashboard.html?name=${encodeURIComponent(data.user.name)}`;
+                }, 800);
+            } catch (error) {
+                showMessage('Could not connect to the server.', 'error');
+            }
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("message") === "account-created") {
+            showMessage("Account created successfully. Please sign in.", "success");
+        }
+
+        const toggle = document.querySelector(".togglePassword");
+        const passwordInput = document.getElementById("signinPassword");
+
+        if (toggle && passwordInput) {
+            toggle.addEventListener("click", function() {
+                const type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
+                passwordInput.setAttribute("type", type);
+                this.classList.toggle("fa-eye-slash");
+            });
+        }
+    </script>
+</body>
+</html>

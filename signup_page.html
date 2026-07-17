@@ -7,151 +7,167 @@
 <title>Sign Up</title>
 
 <link rel="stylesheet" href="sign_up.css">
-
-<!-- GOOGLE ICON -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
 </head>
 
 <body>
-
 <div class="container">
-
-<!-- LEFT PANEL -->
-
 <div class="left">
-
 <div class="logo">Africano FC</div>
-
-<h1>
-Ready to take your startup to the next level? Join Africano FC today.
-</h1>
-
+<h1>Take your football journey to the next level with Africano FC.</h1>
 <div class="members">
 <img src="africano11.jpg">
 <img src="africano17.jpg">
 <img src="africano15.jpg">
 <span>9.5k members</span>
 </div>
-
 </div>
 
-
-
-<!-- RIGHT PANEL -->
-
 <div class="right">
-
 <a href="index.html" class="back-btn">
 <i class="fa-solid fa-arrow-left"></i>
 </a>
 
 <div class="card">
-
 <img src="africano4.jpg" class="card-img">
-
 <h2>Create Account</h2>
+<p class="subtitle">Join our next training intake</p>
+<div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
 
-<p class="subtitle">Get started with Africano FC</p>
-
-
-<button class="google-btn">
+<button class="google-btn" id="googleSignupBtn" type="button">
 <i class="fa-brands fa-google"></i>
 Sign up with Google
 </button>
 
 <div class="or">OR</div>
 
-
 <form id="signupForm">
-
 <div class="input-group">
-<input type="text" id="name" required>
-<label>Full Name</label>
+<input type="text" id="name" name="name" autocomplete="name" required>
+<label for="name">Full Name</label>
 </div>
 
-
 <div class="input-group">
-<input type="password" id="password" required>
-<label>Password</label>
+<input type="password" id="password" name="password" autocomplete="new-password" required>
+<label for="password">Password</label>
 <i class="fa-solid fa-eye togglePassword"></i>
 </div>
 
-
 <div class="input-group">
-<input type="password" id="confirmPassword" required>
-<label>Confirm Password</label>
+<input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required>
+<label for="confirmPassword">Confirm Password</label>
 </div>
-
 
 <label class="terms">
 <input type="checkbox" id="terms">
 <span>I agree to the <a href="#">Terms & Conditions</a></span>
 </label>
 
-
-<button class="submit-btn">Create Account</button>
-
+<button class="submit-btn" type="submit">Create Account</button>
 </form>
-
 
 <div class="login">
 Already have an account?
-<a href="#">Sign In</a>
+<a href="signin_page.html">Sign In</a>
 </div>
-
 </div>
-
 </div>
-
 </div>
-
 
 <script>
-    document.getElementById("signupForm").addEventListener("submit", function(e){
+    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+    const signupForm = document.getElementById("signupForm");
+    const statusMessage = document.getElementById("statusMessage");
+    const googleSignupBtn = document.getElementById("googleSignupBtn");
 
-e.preventDefault();
+    function showMessage(message, type = "success") {
+        statusMessage.textContent = message;
+        statusMessage.className = `status-message ${type}`;
+    }
 
-let name = document.getElementById("name").value;
-let password = document.getElementById("password").value;
-let confirmPassword = document.getElementById("confirmPassword").value;
-let terms = document.getElementById("terms").checked;
+    signupForm.addEventListener("submit", async function(e){
+        e.preventDefault();
 
-if(password.length < 8){
-alert("Password must be at least 8 characters");
-return;
-}
+        let name = document.getElementById("name").value.trim();
+        let password = document.getElementById("password").value;
+        let confirmPassword = document.getElementById("confirmPassword").value;
+        let terms = document.getElementById("terms").checked;
 
-if(password !== confirmPassword){
-alert("Passwords do not match");
-return;
-}
+        if(!name){
+            showMessage("Please enter your full name.", "error");
+            return;
+        }
 
-if(!terms){
-alert("You must agree to the terms");
-return;
-}
+        if(password.length < 8){
+            showMessage("Password must be at least 8 characters.", "error");
+            return;
+        }
 
-alert("Signup Successful! Welcome " + name);
+        if(password !== confirmPassword){
+            showMessage("Passwords do not match.", "error");
+            return;
+        }
 
-});
+        if(!terms){
+            showMessage("You must agree to the terms and conditions.", "error");
+            return;
+        }
 
+        try {
+            const response = await fetch(`${API_BASE}/api/signup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, password })
+            });
 
+            const data = await response.json();
+            if (!response.ok) {
+                showMessage(data.message || 'Signup failed.', 'error');
+                return;
+            }
 
-/* SHOW PASSWORD */
+            showMessage("Account created successfully! Redirecting to sign in...", "success");
+            setTimeout(() => {
+                window.location.href = 'signin_page.html?message=account-created';
+            }, 800);
+        } catch (error) {
+            showMessage('Could not connect to the server.', 'error');
+        }
+    });
 
-const toggle = document.querySelector(".togglePassword");
-const password = document.getElementById("password");
+    googleSignupBtn.addEventListener("click", async function(){
+        try {
+            const response = await fetch(`${API_BASE}/api/signup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: 'Google User', password: 'google-auth' })
+            });
 
-toggle.addEventListener("click", function(){
+            const data = await response.json();
+            if (!response.ok) {
+                showMessage(data.message || 'Google signup failed.', 'error');
+                return;
+            }
 
-const type = password.getAttribute("type") === "password" ? "text" : "password";
-password.setAttribute("type", type);
+            showMessage('Google sign-up successful. Redirecting to sign in...', 'success');
+            setTimeout(() => {
+                window.location.href = 'signin_page.html?message=account-created';
+            }, 800);
+        } catch (error) {
+            showMessage('Could not connect to the server.', 'error');
+        }
+    });
 
-this.classList.toggle("fa-eye-slash");
+    const toggle = document.querySelector(".togglePassword");
+    const passwordInput = document.getElementById("password");
 
-});
+    if(toggle && passwordInput){
+        toggle.addEventListener("click", function(){
+            const type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
+            passwordInput.setAttribute("type", type);
+            this.classList.toggle("fa-eye-slash");
+        });
+    }
 </script>
-
 </body>
 </html>

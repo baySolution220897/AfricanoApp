@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Africano FC Dashboard</title>
+  <link rel="stylesheet" href="sign_up.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <div class="container dashboard-container">
+    <div class="left dashboard-left">
+      <div class="logo">Africano FC</div>
+      <h1>Welcome back, <span id="dashboardName">Player</span>.</h1>
+      <p>You're ready to continue your training, join upcoming sessions, and build your skills with Africano FC.</p>
+      <div class="members">
+        <img src="africano11.jpg" alt="Player">
+        <img src="africano17.jpg" alt="Player">
+        <img src="africano15.jpg" alt="Player">
+        <span>9.5k members</span>
+      </div>
+    </div>
+
+    <div class="right dashboard-right">
+      <a href="index.html" class="back-btn">
+        <i class="fa-solid fa-arrow-left"></i>
+      </a>
+
+      <div class="card dashboard-card">
+        <h2>Your Dashboard</h2>
+        <p class="subtitle">Track your progress and continue your football journey.</p>
+        <div class="dashboard-welcome">
+          <strong>Next training:</strong> Saturday, 9:00 AM
+        </div>
+        <div class="dashboard-stats">
+          <div><strong>Sessions attended</strong><span>12</span></div>
+          <div><strong>Goals set</strong><span>4</span></div>
+          <div><strong>Team chats</strong><span>3</span></div>
+        </div>
+        <button class="submit-btn" id="logoutBtn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const userName = params.get('name') || 'Player';
+    document.getElementById('dashboardName').textContent = userName;
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      window.location.href = 'signin_page.html';
+    });
+  </script>
+</body>
+</html>

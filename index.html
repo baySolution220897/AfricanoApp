@@ -52,11 +52,53 @@
             President of the Nigeria Football Supporters Club, Reverend Samuel Ikpea, has officially launched a grassroots football initiatives.
         </p>
 
-        <button onclick="window.open('signup_page.html', '_blank')">Join Program</button>
+        <a href="signup_page.html" class="hero-btn">Join Program</a>
     </div>
 
 </section>
 
+<section class="stats-section" aria-label="Africano FC highlights">
+    <div class="stats-card">
+        <strong>300+</strong>
+        <span>Players trained</span>
+    </div>
+    <div class="stats-card">
+        <strong>4.9/5</strong>
+        <span>Average parent rating</span>
+    </div>
+    <div class="stats-card">
+        <strong>3</strong>
+        <span>Training paths</span>
+    </div>
+    <div class="stats-card">
+        <strong>24/7</strong>
+        <span>Support and guidance</span>
+    </div>
+</section>
+
+<section id="blog" class="vision-section">
+    <div class="vision-content">
+        <p class="subtitle">WHY AFRICANO FC</p>
+        <h2>Built for ambition, discipline, and real football growth.</h2>
+        <p>We combine grassroots energy with professional coaching so players can build confidence, technique, and team awareness in a supportive environment.</p>
+        <a href="signup_page.html" class="vision-btn">Join the next intake</a>
+    </div>
+
+    <div class="vision-list">
+        <div class="vision-item">
+            <h3>Structured Programs</h3>
+            <p>Tailored training paths from beginner to pro-level development.</p>
+        </div>
+        <div class="vision-item">
+            <h3>Elite Coaching</h3>
+            <p>Experienced mentors guiding young players with focus and care.</p>
+        </div>
+        <div class="vision-item">
+            <h3>Community Support</h3>
+            <p>A welcoming football family that helps every player thrive.</p>
+        </div>
+    </div>
+</section>
 
 <section id="programs" class="programs">
   <div class="container">
@@ -297,12 +339,12 @@ contact us via email or phone call. We will be very happy to help you!
 </div>
 
 <div class="footer-middle">
-<a href="">Home</a>
-<a href="">About</a>
-<a href="#">Programs</a>
-<a href="#">Blog</a>
-<a href="#">FAQ</a>
-<a href="#">Contact</a>
+<a href="#home">Home</a>
+<a href="#about">About</a>
+<a href="#programs">Programs</a>
+<a href="#blog">Blog</a>
+<a href="#faq">FAQ</a>
+<a href="#contact">Contact</a>
 </div>
 
 <div class="footer-right">
@@ -347,6 +389,13 @@ faqItems.forEach(item=>{
   const question = item.querySelector(".faq-question");
 
   question.addEventListener("click",()=>{
+    faqItems.forEach(otherItem => {
+      if (otherItem !== item) {
+        otherItem.classList.remove("active");
+        const otherIcon = otherItem.querySelector("span");
+        if (otherIcon) otherIcon.textContent = "+";
+      }
+    });
 
     item.classList.toggle("active");
 
@@ -359,9 +408,15 @@ faqItems.forEach(item=>{
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 
-menuToggle.addEventListener("click", () => {
-    navLinks.classList.toggle("active");
-});
+if (menuToggle && navLinks) {
+    menuToggle.addEventListener("click", () => {
+        navLinks.classList.toggle("active");
+    });
+
+    navLinks.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => navLinks.classList.remove("active"));
+    });
+}
 
 const slides = document.querySelectorAll(".slide");
 let index = 0;
