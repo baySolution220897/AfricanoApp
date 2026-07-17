@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Basic Football Training</title>
+
+<link rel="stylesheet" href="programs-card.css">
+<link rel="stylesheet" href="beginners.css">
+
+</head>
+
+<body>
+
+    <div id="page-loader">
+
+<div class="loader"></div>
+
+<p>Loading Training Program...</p>
+
+</div>
+
+<div class="container">
+
+<a href="index.html" class="back-btn">← Back</a>
+
+<h1>Basic Football Training</h1>
+
+<img src="africano17.jpg" class="hero-image">
+
+<p>
+This training focuses on developing core football skills such as:
+</p>
+
+<ul>
+<li>Dribbling control</li>
+<li>Short and long passing</li>
+<li>Ball mastery</li>
+<li>Shooting accuracy</li>
+</ul>
+
+
+<!-- TRAINING SCHEDULE -->
+
+<div class="schedule-card">
+
+<h2>Training Schedule</h2>
+
+<p><strong>Days:</strong> Monday, Wednesday, Friday</p>
+<p><strong>Time:</strong> 4:00 PM – 6:00 PM</p>
+<p><strong>Location:</strong> Academy Training Ground</p>
+
+</div>
+
+
+<!-- COACH PROFILE -->
+
+<div class="coach-section">
+
+<img src="africano20.jpg" class="coach-img">
+
+<div class="coach-info">
+
+<h2>Meet the Coach</h2>
+
+<p>
+Coach Daniel has over 10 years of experience training young football players.
+His focus is on building strong fundamentals and confidence in every player.
+</p>
+
+</div>
+
+</div>
+
+
+<!-- WEEKLY PLAN -->
+
+<div class="plan-section">
+
+<h2>Weekly Training Plan</h2>
+
+<div class="plan-grid">
+
+<div class="plan-card">
+<h3>Monday</h3>
+<p>Ball control drills and dribbling exercises.</p>
+</div>
+
+<div class="plan-card">
+<h3>Wednesday</h3>
+<p>Passing drills and team coordination.</p>
+</div>
+
+<div class="plan-card">
+<h3>Friday</h3>
+<p>Mini matches and shooting practice.</p>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- VIDEO SECTION -->
+
+<div class="video-section">
+
+<h2>Training Preview</h2>
+
+<iframe width="100%" height="400"
+src="https://www.youtube.com/embed/2J3Q2QqQG1U"
+title="Football Training"
+frameborder="0"
+allowfullscreen>
+</iframe>
+
+</div>
+
+</div>
+<script>
+
+const links = document.querySelectorAll("a");
+const loader = document.getElementById("page-loader");
+
+links.forEach(link => {
+
+link.addEventListener("click", function(e){
+
+const url = this.href;
+
+if(url){
+
+e.preventDefault();
+
+loader.classList.add("active");
+
+setTimeout(() => {
+
+window.location.href = url;
+
+}, 800);
+
+}
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Pro Foundation Program</title>
+
+<link rel="stylesheet" href="programs-card.css">
+<link rel="stylesheet" href="beginners.css">
+
+</head>
+
+<body>
+    <div id="page-loader">
+
+<div class="loader"></div>
+
+<p>Loading Training Program...</p>
+
+</div>
+
+<div class="container">
+
+<a href="index.html" class="back-btn">← Back</a>
+
+<h1>Pro Foundation Program</h1>
+
+<img src="africano5.jpg" class="hero-image">
+
+<p>
+The Pro Foundation program prepares serious players for competitive football. 
+Training focuses on building strong technical fundamentals, tactical awareness, 
+and professional discipline required at higher levels of the game.
+</p>
+
+<ul>
+<li>Professional ball control techniques</li>
+<li>Advanced passing and positioning</li>
+<li>Tactical awareness and movement</li>
+<li>Strength, speed, and conditioning</li>
+<li>Game intelligence and decision making</li>
+</ul>
+
+
+<!-- TRAINING SCHEDULE -->
+
+<div class="schedule-card">
+
+<h2>Training Schedule</h2>
+
+<p><strong>Days:</strong> Monday, Wednesday, Saturday</p>
+<p><strong>Time:</strong> 5:00 PM – 7:00 PM</p>
+<p><strong>Location:</strong> Elite Performance Field</p>
+
+</div>
+
+
+<!-- COACH PROFILE -->
+
+<div class="coach-section">
+
+<img src="africano20.jpg" class="coach-img">
+
+<div class="coach-info">
+
+<h2>Meet the Coach</h2>
+
+<p>
+Coach Ibrahim is a professional development coach with experience preparing 
+young athletes for elite academies and competitive leagues. His training focuses 
+on discipline, tactical understanding, and developing players ready for high-level football.
+</p>
+
+</div>
+
+</div>
+
+
+<!-- WEEKLY PLAN -->
+
+<div class="plan-section">
+
+<h2>Weekly Training Plan</h2>
+
+<div class="plan-grid">
+
+<div class="plan-card">
+<h3>Monday</h3>
+<p>Technical drills, passing patterns, and tactical positioning.</p>
+</div>
+
+<div class="plan-card">
+<h3>Wednesday</h3>
+<p>Strength training, speed development, and ball control under pressure.</p>
+</div>
+
+<div class="plan-card">
+<h3>Saturday</h3>
+<p>Full tactical sessions and competitive match scenarios.</p>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- VIDEO SECTION -->
+
+<div class="video-section">
+
+<h2>Pro Training Session</h2>
+
+<iframe width="100%" height="400"
+src="https://www.youtube.com/embed/2J3Q2QqQG1U"
+title="Pro Football Training"
+frameborder="0"
+allowfullscreen>
+</iframe>
+
+</div>
+
+</div>
+
+<script>
+
+const links = document.querySelectorAll("a");
+const loader = document.getElementById("page-loader");
+
+links.forEach(link => {
+
+link.addEventListener("click", function(e){
+
+const url = this.href;
+
+if(url){
+
+e.preventDefault();
+
+loader.classList.add("active");
+
+setTimeout(() => {
+
+window.location.href = url;
+
+}, 800);
+
+}
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

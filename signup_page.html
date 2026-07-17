@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up</title>
+
+<link rel="stylesheet" href="sign_up.css">
+
+<!-- GOOGLE ICON -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- LEFT PANEL -->
+
+<div class="left">
+
+<div class="logo">Africano FC</div>
+
+<h1>
+Ready to take your startup to the next level? Join Africano FC today.
+</h1>
+
+<div class="members">
+<img src="africano11.jpg">
+<img src="africano17.jpg">
+<img src="africano15.jpg">
+<span>9.5k members</span>
+</div>
+
+</div>
+
+
+
+<!-- RIGHT PANEL -->
+
+<div class="right">
+
+<a href="index.html" class="back-btn">
+<i class="fa-solid fa-arrow-left"></i>
+</a>
+
+<div class="card">
+
+<img src="africano4.jpg" class="card-img">
+
+<h2>Create Account</h2>
+
+<p class="subtitle">Get started with Africano FC</p>
+
+
+<button class="google-btn">
+<i class="fa-brands fa-google"></i>
+Sign up with Google
+</button>
+
+<div class="or">OR</div>
+
+
+<form id="signupForm">
+
+<div class="input-group">
+<input type="text" id="name" required>
+<label>Full Name</label>
+</div>
+
+
+<div class="input-group">
+<input type="password" id="password" required>
+<label>Password</label>
+<i class="fa-solid fa-eye togglePassword"></i>
+</div>
+
+
+<div class="input-group">
+<input type="password" id="confirmPassword" required>
+<label>Confirm Password</label>
+</div>
+
+
+<label class="terms">
+<input type="checkbox" id="terms">
+<span>I agree to the <a href="#">Terms & Conditions</a></span>
+</label>
+
+
+<button class="submit-btn">Create Account</button>
+
+</form>
+
+
+<div class="login">
+Already have an account?
+<a href="#">Sign In</a>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+    document.getElementById("signupForm").addEventListener("submit", function(e){
+
+e.preventDefault();
+
+let name = document.getElementById("name").value;
+let password = document.getElementById("password").value;
+let confirmPassword = document.getElementById("confirmPassword").value;
+let terms = document.getElementById("terms").checked;
+
+if(password.length < 8){
+alert("Password must be at least 8 characters");
+return;
+}
+
+if(password !== confirmPassword){
+alert("Passwords do not match");
+return;
+}
+
+if(!terms){
+alert("You must agree to the terms");
+return;
+}
+
+alert("Signup Successful! Welcome " + name);
+
+});
+
+
+
+/* SHOW PASSWORD */
+
+const toggle = document.querySelector(".togglePassword");
+const password = document.getElementById("password");
+
+toggle.addEventListener("click", function(){
+
+const type = password.getAttribute("type") === "password" ? "text" : "password";
+password.setAttribute("type", type);
+
+this.classList.toggle("fa-eye-slash");
+
+});
+</script>
+
+</body>
+</html>
