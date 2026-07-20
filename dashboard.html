@@ -37,6 +37,14 @@
           <div><strong>Goals set</strong><span>4</span></div>
           <div><strong>Team chats</strong><span>3</span></div>
         </div>
+
+        <form id="uploadForm" class="upload-form">
+          <label for="photoInput">Upload a photo to the gallery</label>
+          <input type="file" id="photoInput" name="photo" accept="image/*" required>
+          <input type="hidden" id="memberNameInput" name="memberName" value="Player">
+          <button type="submit" class="submit-btn">Upload Photo</button>
+        </form>
+        <p id="uploadMessage" class="upload-message"></p>
         <button class="submit-btn" id="logoutBtn">Sign Out</button>
       </div>
     </div>
@@ -46,6 +54,30 @@
     const params = new URLSearchParams(window.location.search);
     const userName = params.get('name') || 'Player';
     document.getElementById('dashboardName').textContent = userName;
+    document.getElementById('memberNameInput').value = userName;
+
+    document.getElementById('uploadForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const formData = new FormData(form);
+      const messageBox = document.getElementById('uploadMessage');
+
+      messageBox.textContent = 'Uploading...';
+
+      try {
+        const response = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+        messageBox.textContent = result.message || 'Upload complete.';
+        form.reset();
+        document.getElementById('memberNameInput').value = userName;
+      } catch (error) {
+        messageBox.textContent = 'Upload failed. Please try again.';
+      }
+    });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
       window.location.href = 'signin_page.html';

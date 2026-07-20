@@ -139,6 +139,42 @@
   </div>
 </section>
 
+<section id="gallery" class="gallery-section">
+  <div class="gallery-container">
+    <div class="gallery-header">
+      <p class="subtitle">GALLERY</p>
+      <h2>Moments from the pitch</h2>
+      <p>From first drills to match-day energy, this gallery captures the spirit of Africano FC.</p>
+    </div>
+
+    <form id="galleryUploadForm" class="gallery-upload-card">
+      <div class="gallery-upload-copy">
+        <h3>Share your moment</h3>
+        <p>Upload a photo and add it to the gallery for the whole community to see.</p>
+      </div>
+      <div class="gallery-upload-controls">
+        <label class="upload-btn" for="galleryPhotoInput">Choose image</label>
+        <input type="file" id="galleryPhotoInput" name="photo" accept="image/*" required>
+        <input type="text" id="galleryMemberName" name="memberName" placeholder="Your name" value="Member">
+        <button type="submit" class="submit-btn">Upload</button>
+      </div>
+      <p id="galleryUploadMessage" class="gallery-upload-message"></p>
+    </form>
+
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+</section>
+
+<div class="gallery-modal" id="galleryModal" aria-hidden="true">
+  <div class="gallery-modal-content">
+    <img id="galleryModalImage" src="" alt="">
+    <div class="gallery-modal-body">
+      <div id="galleryModalTitle">Image title</div>
+      <button class="gallery-modal-close" id="galleryModalClose" aria-label="Close gallery">×</button>
+    </div>
+  </div>
+</div>
+
 <div class="section-divider"></div>
 
 <section id="about" class="about-us">
@@ -382,6 +418,101 @@ contact us via email or phone call. We will be very happy to help you!
 
 
 <script>
+
+const galleryGrid = document.getElementById("galleryGrid");
+const galleryModal = document.getElementById("galleryModal");
+const galleryModalImage = document.getElementById("galleryModalImage");
+const galleryModalTitle = document.getElementById("galleryModalTitle");
+const galleryModalClose = document.getElementById("galleryModalClose");
+const galleryUploadForm = document.getElementById("galleryUploadForm");
+const galleryUploadMessage = document.getElementById("galleryUploadMessage");
+
+function closeGalleryModal() {
+  if (galleryModal) {
+    galleryModal.classList.remove("active");
+    galleryModal.setAttribute("aria-hidden", "true");
+  }
+}
+
+function bindGalleryItems() {
+  const galleryItems = document.querySelectorAll(".gallery-item");
+
+  galleryItems.forEach(item => {
+    item.addEventListener("click", () => {
+      const image = item.getAttribute("data-image");
+      const title = item.getAttribute("data-title");
+
+      galleryModalImage.src = image;
+      galleryModalImage.alt = title;
+      galleryModalTitle.textContent = title;
+      galleryModal.classList.add("active");
+      galleryModal.setAttribute("aria-hidden", "false");
+    });
+  });
+}
+
+async function loadGalleryImages() {
+  if (!galleryGrid) return;
+
+  try {
+    const response = await fetch('/api/gallery-images');
+    const images = await response.json();
+
+    galleryGrid.innerHTML = images.map((item) => `
+      <figure class="gallery-item" data-image="${item.image}" data-title="${item.title}">
+        <img src="${item.image}" alt="${item.title}">
+        <figcaption>${item.title}</figcaption>
+      </figure>
+    `).join('');
+
+    bindGalleryItems();
+  } catch (error) {
+    galleryGrid.innerHTML = '<p class="gallery-empty">Gallery is loading...</p>';
+  }
+}
+
+if (galleryModalClose) {
+  galleryModalClose.addEventListener("click", closeGalleryModal);
+}
+
+if (galleryModal) {
+  galleryModal.addEventListener("click", (event) => {
+    if (event.target === galleryModal) {
+      closeGalleryModal();
+    }
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeGalleryModal();
+  }
+});
+
+if (galleryUploadForm) {
+  galleryUploadForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const formData = new FormData(galleryUploadForm);
+    galleryUploadMessage.textContent = "Uploading...";
+
+    try {
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData
+      });
+
+      const result = await response.json();
+      galleryUploadMessage.textContent = result.message || 'Upload complete.';
+      galleryUploadForm.reset();
+      document.getElementById('galleryMemberName').value = 'Member';
+      await loadGalleryImages();
+    } catch (error) {
+      galleryUploadMessage.textContent = 'Upload failed. Please try again.';
+    }
+  });
+}
+
+loadGalleryImages();
 
 const faqItems = document.querySelectorAll(".faq-item");
 
