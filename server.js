@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
+const HOST = process.env.HOST || '0.0.0.0';
 const PORT = process.env.PORT || 3000;
 const DB_PATH = path.join(__dirname, 'users.json');
 
@@ -77,6 +78,6 @@ app.post('/api/signin', (req, res) => {
   return res.json({ success: true, message: 'Login successful.', user: { id: user.id, name: name } });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`Server running on http://${HOST}:${PORT}`);
 });
