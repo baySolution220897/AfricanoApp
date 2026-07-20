@@ -8,12 +8,84 @@ const sqlite3 = require('sqlite3');
 const app = express();
 const HOST = process.env.HOST || '0.0.0.0';
 const PORT = process.env.PORT || 3000;
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'app.db');
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.FUNCTIONS_WORKER_RUNTIME);
+const defaultDbPath = isServerless ? path.join('/tmp', 'app.db') : path.join(__dirname, 'app.db');
+const defaultUploadsDir = isServerless ? path.join('/tmp', 'uploads') : path.join(__dirname, 'uploads');
+const DB_PATH = process.env.DB_PATH || defaultDbPath;
 const LEGACY_USERS_PATH = path.join(__dirname, 'users.json');
 const LEGACY_GALLERY_PATH = path.join(__dirname, 'uploads.json');
-const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(__dirname, 'uploads');
+const UPLOADS_DIR = process.env.UPLOADS_DIR || defaultUploadsDir;
 
-fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+try {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+} catch (err) {
+  console.warn(`Unable to create uploads directory ${UPLOADS_DIR}:`, err.message);
+}
+
+let db;
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const sqliteFlags = sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE;
+    const filePath = DB_PATH;
+
+    const connection = new sqlite3.Database(filePath, sqliteFlags, async (err) => {
+      if (err) {
+        console.error(`SQLite open failed for ${filePath}:`, err.message);
+        if (filePath !== ':memory:') {
+          console.warn('Falling back to in-memory database. Data will not persist on restart.');
+          const memoryDb = new sqlite3.Database(':memory:', sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE, (memoryErr) => {
+            if (memoryErr) {
+              reject(memoryErr);
+            } else {
+              db = memoryDb;
+              resolve(db);
+            }
+          });
+        } else {
+          reject(err);
+        }
+      } else {
+        db = connection;
+        resolve(db);
+      }
+    });
+  });
+}
+
+function getDb() {
+  if (!db) {
+    throw new Error('Database is not initialized');
+  }
+  return db;
+}
+
+function runQuery(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    getDb().run(sql, params, function (err) {
+      if (err) reject(err);
+      else resolve(this);
+    });
+  });
+}
+
+function queryAll(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    getDb().all(sql, params, (err, rows) => {
+      if (err) reject(err);
+      else resolve(rows);
+    });
+  });
+}
+
+function queryOne(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    getDb().get(sql, params, (err, row) => {
+      if (err) reject(err);
+      else resolve(row);
+    });
+  });
+}
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, UPLOADS_DIR),
@@ -36,40 +108,16 @@ const upload = multer({
   }
 });
 
-const db = new sqlite3.Database(DB_PATH);
-
-function runQuery(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.run(sql, params, function (err) {
-      if (err) reject(err);
-      else resolve(this);
-    });
-  });
-}
-
-function queryAll(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.all(sql, params, (err, rows) => {
-      if (err) reject(err);
-      else resolve(rows);
-    });
-  });
-}
-
-function queryOne(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.get(sql, params, (err, row) => {
-      if (err) reject(err);
-      else resolve(row);
-    });
-  });
-}
-
 let initPromise = null;
 
 async function ensureDatabaseReady() {
   if (!initPromise) {
-    initPromise = initDatabase();
+    initPromise = openDatabase()
+      .then(initDatabase)
+      .catch((error) => {
+        console.error('Database initialization failed:', error.message);
+        throw error;
+      });
   }
   return initPromise;
 }
@@ -144,7 +192,9 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use('/uploads', express.static(UPLOADS_DIR));
+if (UPLOADS_DIR) {
+  app.use('/uploads', express.static(UPLOADS_DIR));
+}
 app.use(express.static(__dirname));
 
 app.post('/api/signup', async (req, res) => {
@@ -220,10 +270,18 @@ app.post('/api/upload', upload.single('photo'), async (req, res) => {
 });
 
 if (require.main === module) {
+  console.log('Starting Africano App...');
+  console.log(`Environment: ${isServerless ? 'serverless' : 'stateful'}`);
+  console.log(`Database path: ${DB_PATH}`);
+  console.log(`Uploads directory: ${UPLOADS_DIR}`);
+
   ensureDatabaseReady()
     .then(() => {
       app.listen(PORT, HOST, () => {
         console.log(`Server running on http://${HOST}:${PORT}`);
+        if (isServerless) {
+          console.log('Running in a serverless environment. Local data persistence may not survive restarts.');
+        }
       });
     })
     .catch((error) => {
